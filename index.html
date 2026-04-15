@@ -1,0 +1,291 @@
+import React, { useState, useRef } from 'react';
+import { Calendar, Video, Ban, CheckCircle2, AlertCircle } from 'lucide-react';
+
+// =====================================================================
+// ⚙️ CONFIGURAÇÕES DE INTEGRAÇÃO (N8N E WHATSAPP)
+// =====================================================================
+
+// 1. URL DO WEBHOOK (n8n)
+// Cole aqui a URL (Production URL) do seu webhook configurado no n8n.
+// Deixe entre as aspas simples. Ex: 'https://seu-n8n.com/webhook/captura-leads'
+const WEBHOOK_URL = 'https://n8n.iamarinho.com.br/webhook/captura-lead'; 
+
+// 2. LINK DO GRUPO DO WHATSAPP
+// O cliente será redirecionado para este link automaticamente após o envio dos dados.
+const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/HSucHXEHyy54WU0SWMf57K';
+
+// =====================================================================
+
+export default function LandingPage() {
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '' });
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const heroRef = useRef(null);
+
+  // Lógica de validação, envio para webhook e redirecionamento
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+
+    // Validação simples
+    if (!formData.name || !formData.email || !formData.phone) {
+      setError('Por favor, preencha todos os campos para garantir sua vaga.');
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      // Verifica se a URL do Webhook foi configurada antes de disparar
+      if (WEBHOOK_URL) {
+        // Envia os dados para o n8n formatados em JSON
+        await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            nome: formData.name,
+            email: formData.email,
+            telefone: formData.phone,
+            data_registro: new Date().toISOString() // Envia a data exata do cadastro
+          }),
+        });
+      } else {
+        // Se não tiver webhook configurado, faz apenas uma simulação de tempo (800ms)
+        await new Promise(resolve => setTimeout(resolve, 800));
+      }
+    } catch (err) {
+      // Erros de conexão com o webhook são registrados no console,
+      // mas não travam a tela para não prejudicar a entrada da usuária no grupo.
+      console.error('Erro ao enviar dados para o n8n:', err);
+    } finally {
+      // Independentemente de o webhook ter sucesso ou falhar, redireciona a usuária:
+      window.location.href = WHATSAPP_GROUP_URL;
+    }
+  };
+
+  const scrollToTop = () => {
+    heroRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0a0a0a] text-white font-sans selection:bg-[#cf0000] selection:text-white">
+      {/* Importação de Fontes via tag style */}
+      <style dangerouslySetInnerHTML={{__html: `
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,600;1,700&display=swap');
+        .font-playfair { font-family: 'Playfair Display', serif; }
+        .bg-red-gradient { background: radial-gradient(circle at 50% 50%, #cf0000 0%, #920000 100%); }
+        .text-red-gradient { background: radial-gradient(circle at 50% 50%, #cf0000 0%, #920000 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+      `}} />
+
+      {/* --- DOBRA 1: HERO SECTION --- */}
+      <section ref={heroRef} className="relative min-h-[90vh] flex items-center justify-center pt-10 pb-20 md:py-20 px-4 md:px-8 lg:px-16 overflow-hidden">
+        {/* Imagem de Fundo (Mobile e Desktop) */}
+        <div className="absolute inset-0 z-0">
+          <img 
+            src="https://raw.githubusercontent.com/marinho-hub/oratoria-magnetica-assets/ca3bffe3bdb0eca8ab525dbc45d34f0b2fded60d/hero.png" 
+            alt="Thay Marinho" 
+            className="w-full h-full object-cover object-[75%_10%] md:object-[80%_20%] opacity-40 md:opacity-100"
+          />
+          {/* Gradiente para garantir a leitura do texto */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/90 to-transparent"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-[#0a0a0a]/50 md:hidden"></div>
+        </div>
+
+        <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col md:flex-row items-center">
+          
+          {/* Coluna de Texto e Formulário */}
+          <div className="w-full md:w-3/5 lg:w-1/2 flex flex-col items-start text-left">
+            <span className="font-playfair italic text-red-gradient text-xl md:text-2xl mb-4 tracking-wide">
+              2026 Sem Improviso.
+            </span>
+            
+            {/* Headline com ajuste solicitado: Negrito, Itálico, Sem Caixa Alta */}
+            <h1 className="font-playfair font-bold italic text-4xl md:text-5xl lg:text-6xl leading-[1.1] mb-6 text-white drop-shadow-lg">
+              A rotina das empresárias magnéticas que <span className="text-red-gradient">vendem todos os dias</span>
+            </h1>
+            
+            <p className="text-gray-300 text-lg md:text-xl font-light mb-8 max-w-lg leading-relaxed">
+              Você não perde vendas por falta de talento… perde por falta de visibilidade estratégica, <strong className="text-white font-medium">e eu vou te ensinar como se faz.</strong>
+              <span className="block mt-4 text-white font-medium">Retire o seu ingresso agora gratuitamente</span>
+            </p>
+
+            <div className="flex flex-wrap gap-4 mb-10 text-sm md:text-base text-gray-200">
+              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/5">
+                <Calendar className="w-4 h-4 text-[#cf0000]" />
+                <span>22, 23 e 24 de abril</span>
+              </div>
+              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/5">
+                <Video className="w-4 h-4 text-[#cf0000]" />
+                <span>Ao vivo</span>
+              </div>
+              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/5">
+                <Ban className="w-4 h-4 text-[#cf0000]" />
+                <span>Sem replay</span>
+              </div>
+            </div>
+
+            {/* Formulário de Captura */}
+            <form onSubmit={handleSubmit} className="w-full max-w-md space-y-4">
+              <div className="flex flex-col md:flex-row gap-4">
+                <input 
+                  type="text" 
+                  placeholder="Seu primeiro nome"
+                  value={formData.name}
+                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  className="w-full bg-white text-gray-900 px-4 py-4 rounded-md focus:outline-none focus:ring-2 focus:ring-[#cf0000] placeholder-gray-500 font-medium"
+                />
+                <input 
+                  type="email" 
+                  placeholder="Digite seu melhor e-mail"
+                  value={formData.email}
+                  onChange={(e) => setFormData({...formData, email: e.target.value})}
+                  className="w-full bg-white text-gray-900 px-4 py-4 rounded-md focus:outline-none focus:ring-2 focus:ring-[#cf0000] placeholder-gray-500 font-medium"
+                />
+              </div>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">🇧🇷</span>
+                <input 
+                  type="tel" 
+                  placeholder="(DDD) + WhatsApp"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                  className="w-full bg-white text-gray-900 pl-12 pr-4 py-4 rounded-md focus:outline-none focus:ring-2 focus:ring-[#cf0000] placeholder-gray-500 font-medium"
+                />
+              </div>
+
+              {error && (
+                <div className="flex items-center gap-2 text-red-400 text-sm mt-2 bg-red-950/40 p-3 rounded-md border border-red-900/50">
+                  <AlertCircle className="w-4 h-4" />
+                  <p>{error}</p>
+                </div>
+              )}
+
+              <button 
+                type="submit" 
+                disabled={isLoading}
+                className="w-full bg-red-gradient hover:brightness-110 text-white font-bold tracking-wide uppercase py-4 rounded-md transition-all duration-300 shadow-[0_4px_20px_rgba(207,0,0,0.4)] hover:shadow-[0_6px_25px_rgba(207,0,0,0.6)] transform hover:-translate-y-1 mt-2 flex items-center justify-center gap-2"
+              >
+                {isLoading ? 'Redirecionando...' : 'QUERO ME TORNAR UMA EMPRESÁRIA MAGNÉTICA'}
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* --- DOBRA 2: CRONOGRAMA --- */}
+      <section className="py-24 bg-[#edf0f2] px-4 md:px-8">
+        <div className="max-w-6xl mx-auto text-center">
+          <h2 className="font-playfair text-3xl md:text-5xl font-bold mb-16 text-black uppercase tracking-wider">
+            Os 3 dias que vão mudar <span className="text-red-gradient italic">seu jogo</span>
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16 text-left">
+            {/* Card 1 */}
+            <div className="bg-white p-8 rounded-xl border border-black/5 hover:border-[#cf0000]/50 transition-colors duration-300 shadow-sm">
+              <span className="text-red-gradient font-semibold text-sm tracking-widest uppercase mb-4 block flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-[#cf0000]" /> Aula 01 - 22/04
+              </span>
+              <h3 className="font-playfair text-2xl font-bold mb-4 text-black">
+                O erro invisível que te faz perder vendas
+              </h3>
+              <p className="text-gray-600 font-light leading-relaxed">
+                Você vai entender por que seu conteúdo não vende e como sair da invisibilidade de uma vez por todas.
+              </p>
+            </div>
+
+            {/* Card 2 */}
+            <div className="bg-white p-8 rounded-xl border border-black/5 hover:border-[#cf0000]/50 transition-colors duration-300 shadow-sm">
+              <span className="text-red-gradient font-semibold text-sm tracking-widest uppercase mb-4 block flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-[#cf0000]" /> Aula 02 - 23/04
+              </span>
+              <h3 className="font-playfair text-2xl font-bold mb-4 text-black">
+                A rotina de quem vende todo dia
+              </h3>
+              <p className="text-gray-600 font-light leading-relaxed">
+                O que está por trás de quem fatura com consistência, mesmo sem viralizar.
+              </p>
+            </div>
+
+            {/* Card 3 */}
+            <div className="bg-white p-8 rounded-xl border border-black/5 hover:border-[#cf0000]/50 transition-colors duration-300 shadow-sm">
+              <span className="text-red-gradient font-semibold text-sm tracking-widest uppercase mb-4 block flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-[#cf0000]" /> Aula 03 - 24/04
+              </span>
+              <h3 className="font-playfair text-2xl font-bold mb-4 text-black">
+                Como transformar conteúdo em dinheiro
+              </h3>
+              <p className="text-gray-600 font-light leading-relaxed">
+                O caminho estratégico para parar de travar e começar a vender com direção e previsibilidade.
+              </p>
+            </div>
+          </div>
+
+          <div className="max-w-3xl mx-auto flex flex-col items-center">
+            <p className="text-xl text-gray-700 mb-8 font-light">
+              Em 3 dias, você vai sair de uma comunicação ignorada para uma presença que atrai, posiciona e vende.
+            </p>
+            <div className="font-playfair text-2xl md:text-3xl text-black font-bold italic tracking-widest mb-10">
+              VISTA <span className="text-red-gradient mx-2">|</span> DESEJADA <span className="text-red-gradient mx-2">|</span> BEM PAGA
+            </div>
+            
+            <button 
+              onClick={scrollToTop}
+              className="bg-red-gradient hover:brightness-110 text-white font-bold tracking-wide uppercase py-4 px-8 rounded-md transition-all duration-300 shadow-[0_4px_20px_rgba(207,0,0,0.4)] hover:shadow-[0_6px_25px_rgba(207,0,0,0.6)] transform hover:-translate-y-1 w-full md:w-auto"
+            >
+              QUERO PARAR DE TENTAR E COMEÇAR A FATURAR
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* --- DOBRA 3: A MENTORA --- */}
+      <section className="py-24 bg-[#0a0a0a] px-4 md:px-8">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-16">
+          
+          {/* Imagem Mentora */}
+          <div className="w-full md:w-1/2 relative">
+            <div className="absolute inset-0 bg-red-gradient translate-x-4 translate-y-4 rounded-lg"></div>
+            <img 
+              src="https://raw.githubusercontent.com/marinho-hub/oratoria-magnetica-assets/e506d14d5c262d2b4e9be4ed0a8e26b1206c70c4/BOSS.jpg" 
+              alt="Thay Marinho" 
+              className="relative z-10 w-full h-[500px] object-cover rounded-lg"
+            />
+          </div>
+
+          {/* Texto Mentora */}
+          <div className="w-full md:w-1/2 flex flex-col items-start">
+            <h2 className="font-playfair text-3xl md:text-5xl font-bold mb-8 text-white">
+              Eu vou te guiar <br/>nessa jornada, <span className="text-red-gradient italic">boladona.</span>
+            </h2>
+            
+            <div className="space-y-6 text-gray-300 font-light text-lg leading-relaxed mb-10">
+              <p>
+                <strong className="text-white font-medium">Especialista em posicionamento, marketing e vendas</strong>, eu ajudo mulheres reais a transformarem presença em faturamento.
+              </p>
+              <p>
+                Aqui não é sobre postar mais. É sobre parar de ser ignorada e começar a ser escolhida. E durante esses 3 dias, você vai entender exatamente o que fazer pra vender todos os dias — sem depender de sorte.
+              </p>
+              <blockquote className="border-l-4 border-[#cf0000] pl-6 py-2 my-8 font-playfair text-xl md:text-2xl italic text-white">
+                "Quem não se posiciona… negocia preço.<br/>Quem tem presença… vende todos os dias."
+              </blockquote>
+            </div>
+
+            <button 
+              onClick={scrollToTop}
+              className="bg-red-gradient hover:brightness-110 text-white font-bold tracking-wide uppercase py-4 px-8 rounded-md transition-all duration-300 shadow-[0_4px_20px_rgba(207,0,0,0.4)] hover:shadow-[0_6px_25px_rgba(207,0,0,0.6)] transform hover:-translate-y-1 w-full md:w-auto"
+            >
+              QUERO ME TORNAR UMA EMPRESÁRIA MAGNÉTICA
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer simples */}
+      <footer className="bg-black py-8 border-t border-white/5 text-center text-gray-600 text-sm">
+        <p>© 2026 Sem Improviso. Todos os direitos reservados.</p>
+      </footer>
+    </div>
+  );
+}
